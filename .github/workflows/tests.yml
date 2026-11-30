@@ -138,3 +138,13 @@ jobs:
           path: outputs/three_way/
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Reconcile consolidated research evidence
+        run: uv run --locked python -m yield_share_anatomy.final_audit
+      - name: Upload consolidated audit outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolidated-research-audit
+          path: outputs/final_audit/
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,34 @@
+{
+  "status": "exploratory_unverified_cdr_month_labels",
+  "start_month": "2022-12",
+  "end_month": "2026-10",
+  "monthly_count": 46,
+  "full": {
+    "tsla_usd": 224.57379164947335,
+    "nav_index": 193.0800981082309,
+    "cdr_reported_price": 195.20547945205476
+  },
+  "annual": {
+    "2023": {
+      "tsla_usd": 101.72105463927971,
+      "nav_index": 89.7850969433384,
+      "cdr_reported_price": 96.91780821917808
+    },
+    "2024": {
+      "tsla_usd": 62.5241481325584,
+      "nav_index": 45.67114178345428,
+      "cdr_reported_price": 60.08695652173912
+    },
+    "2025": {
+      "tsla_usd": 11.360936335135264,
+      "nav_index": 16.833265604516857,
+      "cdr_reported_price": 7.740358500814781
+    }
+  },
+  "ytsl_beats_cdr_months": 27,
+  "cdr_beats_usd_months": 5,
+  "cdr_minus_usd_mean_monthly_pp": -0.21634787041530906,
+  "cdr_minus_usd_monthly_diff_stdev_pp": 0.19847405252359676,
+  "ytsl_minus_cdr_mean_monthly_pp": 0.12264937081536108,
+  "caveat": "CDR source dates and adjustments not independently verified; differences are not causal attribution or validated tracking error."
+}

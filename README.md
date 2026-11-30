@@ -4,6 +4,18 @@
 
 当前固定快照：**2022-12-19 至 2026-11-20**（共 985 条 Purpose NAV 记录）。历史快照已提交到 Git，日常分析**无需联网下载**。
 
+## 研究收尾（2026-11-30）
+
+Phase 2A–2F 与 Phase 3A 已统一整合；不再根据两个期权持仓快照推断逐日交易。最终结论与证据边界见 [Final Research Report](research/FINAL_REPORT.md)，逐项主张见 [Evidence Ledger](research/evidence_ledger.csv)。
+
+```bash
+uv sync --locked
+uv run --locked pytest -q
+uv run --locked python -m yield_share_anatomy.final_audit
+```
+
+统一审计重算三方收益、汇率拆解、对冲/杠杆情景、风险匹配、持有期敏感性和财务归因，逐日对账并验证冻结输入哈希。输出位于 `outputs/final_audit/`，其中 `summary.json` 和 `wealth_daily.csv` 是后续文章的统一数值来源。CDR 仍为已复现的 vendor 候选序列（历史回填未独立验证）；财务数据截至 2026-04-30，行情截至 2026-11-20。模型结果不代表真实期权损益归因。历史阶段报告保留原貌，若与最终报告的证据状态冲突，以最终报告为准。
+
 ## 快速开始
 
 要求 Python 3.13、[uv](https://docs.astral.sh/uv/)；从项目根目录执行：
@@ -58,7 +70,7 @@ outputs/                               # 新计算结果（不入库）
 - **NAV Total Return**：与 Purpose 截至 2026-10-30 的七组公开回报对账，7/7 符合预设诊断容差；2022-12-21 至 2026-11-20 NAV DRIP 约 **+120.4114%**。
 - **TSLA CAD 基准**：同一比较区间约 **+164.5447%**；累计差距 **−44.1333 个百分点**。独立日历检查确认这一端点差值没有被旧共同日历过滤改变。
 - **Market Price**：Purpose 原始文件有若干异常/缺失。Yahoo 证据支持五条衍生价格补充，两条暂不使用；原始 CSV 保持不变。旧 Market DRIP 仍为探索性结果，**不能与已对账的 NAV 路径等同**。
-- **分配数据**：47 条现金分配记录仍需逐项与发行方公告核对，尤其 2023 年 notional 与 tax-factor 分类。市场环境（月度 regime）结果尚未单独完成研究级别的验证。
+- **分配数据**：47 条现金分配记录中，2026 上半年 6 条已按发行方公告逐项核对；其他记录仍有来源核验限制，尤其 2023 年 notional 与 tax-factor 分类。月度 regime 与持有期敏感性已完成描述性验证，不能视为独立统计试验。
 
 详情参见 [数据与复现说明](docs/DATA.md) 和 [2026-11-20 日历对账](research/validation/2026-11-20-calendar-audit.md)。
 
