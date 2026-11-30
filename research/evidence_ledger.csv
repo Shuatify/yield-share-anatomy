@@ -1,0 +1,13 @@
+id,claim,evidence_class,window,evidence_path_relative_to_outputs_final_audit_unless_repo_path,limitation
+R01,TSLA CAD +164.5447%; YTSL NAV DRIP +120.4114%,reproduced_frozen_inputs,2022-12-21/2026-11-20,currency/summary.json;three_way/three_way_summary.json,NAV cash seed partially verified; CAD reference not market execution
+R02,CDR +129.9231%; YTSL trails by 9.5117 pp,provisional_vendor_observation,2022-12-21/2026-11-20,three_way/three_way_summary.json; research/validation/2026-11-24-tsla-cdr-provisional-audit.md,539 historical backfill rows not independently verified; market close vs NAV
+R03,13.1672 pp incremental currency conversion,arithmetic_identity,2022-12-21/2026-11-20,currency/summary.json,not actual hedging cost
+R04,60bp hedge scenario +132.5755%; 1.1x funded +131.3305%,counterfactual,2022-12-21/2026-11-20,hedged_exposure/summary.json; research/validation/2026-11-28-synthetic-hedge.md,"policy proxy, hypothetical resets, spread and funding; not causal attribution"
+R05,Conditional beta up 1.0277; down 1.1530,descriptive_statistical,2022-12-21/2026-11-20,hedged_exposure/summary.json,conditional on sample and synthetic reference; some intervals span sessions
+R06,Log wealth bridge +0.069217 arithmetic -0.122936 curvature = -0.053719,arithmetic_identity,2022-12-21/2026-11-20,hedged_exposure/summary.json,does not identify options or financing P&L
+R07,Vol-matched 1.092312x ex-post; return +131.5334%,retrospective_counterfactual,2022-12-21/2026-11-20,risk_matched/summary.json,full-period fit; not investable selection rule
+R08,Walk-forward reversal; conditional intervals include zero,chronological_counterfactual,2023-12-29/2026-11-20,risk_matched/summary.json,different period; realized risks differ; timing and model uncertainty
+R09,12m windows 282/717 versus fixed 1.1x; 2025 starts 219/219,descriptive_overlapping_windows,2022-12-21/2026-11-20,horizon/summary.json,"overlapping samples, not independent trials or forecasts"
+R10,Cumulative stock P&L CAD 74873054; options CAD 98938971,issuer_accounting_reconciled,2022-12-19/2026-04-30,accounting_2026/summary.json; data/reference/fund_accounting/source_ledger.md; data/reference/fund_accounting/source_2026_interim.md,FY2026H1 unaudited; fund-level amounts; not incremental call value
+R11,FY2026H1 NAV DRIP -15.9636% matches -16.0% rounded,issuer_rounding_crosscheck,2025-10-31/2026-04-30,summary.json issuer_crosscheck; data/reference/fund_accounting/ytsl_2026-04-30_mrfp.csv,rounded issuer figure; six events matched
+R12,Daily option strategy contribution,not_identified,full study,research/FINAL_REPORT.md section 5,two snapshots insufficient; stop reconstruction

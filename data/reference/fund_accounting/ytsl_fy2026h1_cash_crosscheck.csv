@@ -1,0 +1,7 @@
+ex_date,pay_date,amount_cad,kind,status,source_url
+2025-11-26,2025-12-02,0.6000,cash,issuer_announcement_matches_frozen_seed,https://www.purposeinvest.com/thoughtful/purpose-investments-inc-announces-november-2025-distributions
+2025-12-29,2026-01-05,0.6000,cash,issuer_announcement_matches_frozen_seed,https://www.purposeinvest.com/thoughtful/purpose-investments-announces-december-2025-distributions
+2026-01-28,2026-02-03,0.6000,cash,issuer_announcement_matches_frozen_seed,https://www.purposeinvest.com/thoughtful/purpose-investments-inc-announces-january-2026-distributions
+2026-02-25,2026-03-03,0.6000,cash,issuer_announcement_matches_frozen_seed,https://www.purposeinvest.com/thoughtful/purpose-investments-inc-announces-february-2026-distributions
+2026-03-27,2026-04-02,0.6000,cash,issuer_announcement_matches_frozen_seed,https://www.purposeinvest.com/thoughtful/purpose-investments-inc-announces-march-2026-distributions
+2026-04-28,2026-05-04,0.6000,cash,issuer_announcement_matches_frozen_seed,https://www.purposeinvest.com/thoughtful/purpose-investments-inc-announces-april-2026-distributions
