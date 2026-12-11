@@ -6,3 +6,5 @@
 - Purpose performance page as of 2026-11-30: 1M 4.68%, 3M 17.91%, 6M -1.66%, YTD -5.01%, 1Y -0.83%, 3Y annualized 19.00%, since inception annualized 25.41%. November NAV return from issuer NAV 17.14 on October 30, 17.56 on November 30 and 0.35 distribution at 16.07 ex-date NAV: 4.681749%; rounding agrees with issuer 1M.
 - CIBC product page https://cdr.cibc.com/en/cdr-directory/TSLA displayed December 11 update and N/A for both dividend history and corporate actions. This supports the no-extra-cash-flow assumption, not independent validation of historical daily quotes.
 - Collection workflow produces candidates only; do not promote until exact endpoints, native calendars, full overlap revisions, distribution entitlements and source checks have been reviewed. No new published returns or replacement of frozen inputs.
+
+- Purpose overview https://www.purposeinvest.com/funds/tesla-yield-shares-purpose-etf separately reported NAV CAD 14.44 as of 2026-12-10; this is a dated issuer spot observation, not part of the cached CSV excerpt. December 11 NAV remains unconfirmed.
