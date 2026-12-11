@@ -1,0 +1,118 @@
+name: Freeze December 11 snapshot with disclosed NAV proxy
+on:
+  push:
+    branches: [data/2026-12-11-refresh]
+    paths: ['.github/workflows/freeze-2026-12-11.yml']
+permissions:
+  contents: write
+jobs:
+  freeze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.13'
+      - run: uv sync --locked
+      - name: Collect final market close and validate snapshot
+        run: |
+          uv run --locked python - <<'PY'
+          from pathlib import Path
+          from datetime import date, datetime, time
+          import hashlib, json, math, shutil
+          import pandas as pd
+          import numpy as np
+          from yield_share_anatomy import fetch, cdr, nav, three_way, final_audit
+          from yield_share_anatomy.benchmark import build_tsla_fx_reference
+          from yield_share_anatomy.returns import read_cash_events
+          day = '2026-12-11'
+          end = pd.Timestamp(day)
+          root = Path('data/snapshots')
+          dest = root / day
+          cdr_dest = root / (day+'-cdr-yahoo')
+          candidate = Path('data/candidates') / day
+          raw = Path('data/raw/purpose/ytsl_2026-12-10.csv')
+          cash = Path('data/events/ytsl_cash_distributions_2026-12-11.csv')
+          def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          final_audit.verify_frozen_inputs()
+          assert sha(raw) == 'fcd078aeafc41b23d43502219192c1494978deff9a743692d120638a71c49a51'
+          manifest = json.loads((candidate/'candidate_manifest.json').read_text())
+          assert all(sha(candidate/k)==v for k,v in manifest['sha256'].items())
+          official = fetch.parse_purpose(raw.read_text())
+          previous = fetch.parse_purpose(Path('data/raw/purpose/ytsl_2026-11-20.csv').read_text())
+          pd.testing.assert_frame_equal(official.loc[official.date <= previous.date.max()].reset_index(drop=True), previous)
+          assert len(official)==999 and official.date.max()==pd.Timestamp('2026-12-10')
+          assert official.nav.notna().all() and (official.nav>0).all()
+          payload, url = cdr.fetch_chart('YTSL.NE', date(2026,12,9), end.date())
+          bars = cdr.parse_chart(payload,'YTSL.NE',date(2026,12,9),end.date())
+          meta = payload['chart']['result'][0]['meta']
+          assert meta['symbol']=='YTSL.NE' and meta['currency']=='CAD'
+          last_trade = datetime.fromtimestamp(meta['regularMarketTime'],cdr.TZ)
+          assert last_trade.date()==end.date() and last_trade.time()>=time(15,59), last_trade
+          quote = bars.loc[bars.date==day]
+          assert len(quote)==1 and cdr.valid_quote(quote.iloc[0])
+          row = quote.iloc[0]
+          close = round(float(row.close),2)
+          assert math.isclose(float(row.close),close,abs_tol=0.00001)
+          assert pd.notna(row.volume) and row.volume>0
+          assert abs(float(bars.loc[bars.date=='2026-12-10','close'].iloc[0])-14.48)<=0.06
+          print('YTSL market close proxy', close, 'last trade',last_trade.isoformat(), 'source',url)
+          dest.mkdir(parents=True,exist_ok=True)
+          cdr_dest.mkdir(parents=True,exist_ok=True)
+          raw_quote = dest/'yahoo_YTSL_NE_raw.json'
+          raw_quote.write_text(json.dumps(payload,separators=(',',':'))+'\n')
+          derived = pd.concat([official,pd.DataFrame([{'date':end,'nav':close,'price':close,'volume':row.volume}])],ignore_index=True)
+          derived['nav_basis'] = 'issuer_nav'
+          derived.loc[derived.date==end,'nav_basis']='market_close_proxy'
+          tsla = pd.read_csv(candidate/'tsla_yahoo_daily.csv',parse_dates=['date'])
+          fx = pd.read_csv(candidate/'usdcad_boc_daily.csv',parse_dates=['date'])
+          for frame in (tsla,fx,derived):
+              assert frame.date.is_unique and frame.date.is_monotonic_increasing and frame.date.max()==end
+          report=fetch.save({'ytsl':derived,'tsla':tsla,'fx':fx},dest,False,sources={'ytsl':str(raw)+' + '+url+' (last-day NAV proxy)','tsla':'Yahoo TSLA; preserved candidate','fx':'BoC FXUSDCAD; preserved candidate'})
+          # Keep collected TSLA/FX files byte-identical.
+          for name in ('tsla_yahoo_daily.csv','usdcad_boc_daily.csv'):
+              shutil.copyfile(candidate/name,dest/name)
+          report.update(status='complete_with_disclosed_nav_proxy',data_type='ISSUER_NAV_PLUS_ONE_MARKET_CLOSE_PROXY',official_nav_through='2026-12-10',nav_proxy={'date':day,'value_cad':close,'source':url,'last_trade_local':last_trade.isoformat()})
+          (dest/'fetch_status.json').write_text(json.dumps(report,indent=2)+'\n')
+          for name in ('tsla_cdr_yahoo_daily.csv','yahoo_TSLA_TO_raw.json'):
+              shutil.copyfile(candidate/name,cdr_dest/name)
+          cdr_manifest={'status':'reviewed_vendor_candidate_with_legacy_provenance_risk','sample_end':day,'source_candidate':str(candidate),'sha256':{p.name:sha(p) for p in cdr_dest.iterdir() if p.is_file() and p.name!='source_manifest.json'}}
+          (cdr_dest/'source_manifest.json').write_text(json.dumps(cdr_manifest,indent=2)+'\n')
+          events=read_cash_events(cash)
+          assert len(events)==48 and events.ex_date.isin(derived.date).all()
+          assert not (events.ex_date==end).any()
+          index=nav.compute_nav_index(nav.load_nav(dest/'ytsl_purpose_daily.csv'),events)
+          benchmark=build_tsla_fx_reference(tsla,fx)
+          cdr_frame=three_way.load_cdr(cdr_dest/'tsla_cdr_yahoo_daily.csv')
+          daily=three_way.align_three_way(index,benchmark,cdr_frame,end=end)
+          assert len(daily)==977
+          annual=three_way.period_table(daily,'year')
+          monthly=three_way.period_table(daily,'month')
+          three_way.compound_table_matches_terminal(annual,daily)
+          three_way.compound_table_matches_terminal(monthly,daily)
+          old_daily,_,_,_=three_way.compute(three_way.CDR_FILE,root/'2026-11-20/ytsl_purpose_daily.csv',Path('data/events/ytsl_cash_distributions.csv'),root/'2026-11-20/tsla_yahoo_daily.csv',root/'2026-11-20/usdcad_boc_daily.csv')
+          pd.testing.assert_frame_equal(daily.iloc[:len(old_daily)].reset_index(drop=True),old_daily,check_exact=False,rtol=1e-9,atol=1e-9)
+          issuer={'1M':4.68,'3M':17.91,'6M':-1.66,'YTD':-5.01,'1Y':-0.83,'3Y_annualized':19.00,'since_inception_annualized':25.41}
+          rec=nav.reconcile(index,as_of=pd.Timestamp('2026-11-30'),official=issuer)
+          assert rec.within_tolerance.all()
+          out=Path('research/validation/2026-12-11-provisional')
+          out.mkdir(parents=True,exist_ok=True)
+          for name,frame in [('three_way_daily',daily),('three_way_annual',annual),('three_way_monthly',monthly),('nav_reconciliation',rec)]:
+              frame.to_csv(out/(name+'.csv'),index=False,float_format='%.12f')
+          summary={'status':'provisional_endpoint_market_close_proxy','start':str(daily.date.iloc[0].date()),'end':day,'shared_closes':len(daily),'official_nav_through':'2026-12-10','nav_proxy_cad':close,'total_return_pct':{label:float(daily[col].iloc[-1]-100) for label,col in three_way.WEALTH.items()},'old_daily_prefix_reconciled':True,'issuer_reconciliation_passed':int(rec.within_tolerance.sum()),'max_issuer_difference_pp':float(rec.difference_pp.abs().max()),'inputs_sha256':{str(p):sha(p) for p in (raw,cash,dest/'ytsl_purpose_daily.csv',dest/'tsla_yahoo_daily.csv',dest/'usdcad_boc_daily.csv',raw_quote,cdr_dest/'tsla_cdr_yahoo_daily.csv')}}
+          (out/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
+          (dest/'source_manifest.json').write_text(json.dumps({'status':'provisional_endpoint_market_close_proxy','official_nav_through':'2026-12-10','target':day,'nav_proxy':report['nav_proxy'],'user_approved':True,'raw_issuer_sha256':sha(raw),'cash_events':str(cash),'sha256':{p.name:sha(p) for p in dest.iterdir() if p.is_file() and p.name!='source_manifest.json'}},indent=2)+'\n')
+          final_audit.verify_frozen_inputs()
+          print(json.dumps(summary,indent=2))
+          PY
+      - name: Run existing regression suite
+        run: uv run --locked pytest -q
+      - name: Commit dated provisional snapshot and verified outputs
+        run: |
+          test "$GITHUB_REF_NAME" = data/2026-12-11-refresh
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/snapshots/2026-12-11/ data/snapshots/2026-12-11-cdr-yahoo/ research/validation/2026-12-11-provisional/
+          git commit -m "Freeze December 11 research snapshot with disclosed final NAV proxy"
+          git push origin HEAD:data/2026-12-11-refresh
