@@ -1,0 +1,25 @@
+{
+  "status": "provisional_endpoint_market_close_proxy",
+  "start": "2022-12-21",
+  "end": "2026-12-11",
+  "shared_closes": 977,
+  "official_nav_through": "2026-12-10",
+  "nav_proxy_cad": 14.52,
+  "total_return_pct": {
+    "TSLA CAD (unhedged)": 167.96509588846385,
+    "TSLA CDR (CAD hedged)": 131.38461479773883,
+    "YTSL NAV DRIP": 122.75726648536815
+  },
+  "old_daily_prefix_reconciled": true,
+  "issuer_reconciliation_passed": 7,
+  "max_issuer_difference_pp": 0.020717115828144506,
+  "inputs_sha256": {
+    "data/raw/purpose/ytsl_2026-12-10.csv": "fcd078aeafc41b23d43502219192c1494978deff9a743692d120638a71c49a51",
+    "data/events/ytsl_cash_distributions_2026-12-11.csv": "d9642c6b8f31b83e286e5ce901c51c725cc44db67532277fb42b99f0a236a3c4",
+    "data/snapshots/2026-12-11/ytsl_purpose_daily.csv": "2823a945243b454bc5ad7e43b515a77e2c1c620e66295d76c5d789052f0a6ad4",
+    "data/snapshots/2026-12-11/tsla_yahoo_daily.csv": "d7688df62d306cbfb747a595e7948e6db4bd718f265ba7fc4f5295b6af65f92b",
+    "data/snapshots/2026-12-11/usdcad_boc_daily.csv": "ca6f782583f26eacd23ca282394b25edd9a7462625491e2644dd4175c91ebce9",
+    "data/snapshots/2026-12-11/yahoo_YTSL_NE_raw.json": "ed3800e780aa7a643c443a748b2dc8d7e1f16fdab0ed53e332bf441d044a8dec",
+    "data/snapshots/2026-12-11-cdr-yahoo/tsla_cdr_yahoo_daily.csv": "4114f4bee607f5b27ea0bddc0df6fee47c3dea9449f96ad107df1cf1abcc91e7"
+  }
+}

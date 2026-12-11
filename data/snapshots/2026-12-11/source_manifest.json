@@ -1,0 +1,26 @@
+{
+  "status": "provisional_endpoint_market_close_proxy",
+  "official_nav_through": "2026-12-10",
+  "target": "2026-12-11",
+  "nav_proxy": {
+    "date": "2026-12-11",
+    "value_cad": 14.52,
+    "source": "https://query1.finance.yahoo.com/v8/finance/chart/YTSL.NE?period1=1796601600&period2=1797120000&interval=1d&events=div%2Csplits",
+    "last_trade_local": "2026-12-11T15:56:37-05:00",
+    "basis": "Yahoo daily Close collected after session; last trade may precede 16:00",
+    "previous_vendor_close": 15.40999984741211,
+    "previous_issuer_market_price": 14.48,
+    "warning": "Dec 9/10 Yahoo closes inconsistent with OHLC; discarded. Only Dec 11 valid bar used."
+  },
+  "user_approved": true,
+  "raw_issuer_sha256": "fcd078aeafc41b23d43502219192c1494978deff9a743692d120638a71c49a51",
+  "cash_events": "data/events/ytsl_cash_distributions_2026-12-11.csv",
+  "sha256": {
+    "fetch_status.json": "cd1c4515010b20edb98d014ee7fe49a93bb69147a739a72632803a60de4accb8",
+    "ytsl_purpose_daily.csv": "2823a945243b454bc5ad7e43b515a77e2c1c620e66295d76c5d789052f0a6ad4",
+    "tsla_yahoo_daily.csv": "d7688df62d306cbfb747a595e7948e6db4bd718f265ba7fc4f5295b6af65f92b",
+    "yahoo_YTSL_NE_raw.json": "ed3800e780aa7a643c443a748b2dc8d7e1f16fdab0ed53e332bf441d044a8dec",
+    "usdcad_boc_daily.csv": "ca6f782583f26eacd23ca282394b25edd9a7462625491e2644dd4175c91ebce9",
+    "aligned_daily_preview.csv": "b83f1de1cbabedd9bc6726778e83a684ba3b38b324a5c6bd57688cc3af533dcc"
+  }
+}

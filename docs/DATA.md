@@ -47,6 +47,10 @@ uv run --locked python -m yield_share_anatomy.market
 4. 对新的 snapshot 跑同样的对账与异常检查，记录新的输入 hashes，调整默认版本须作为单独 PR。
 5. 只在明确确认时修改或扩展现金分配、notional 事件；未核验数据保留 provisional 标签。
 
+## 2026-12-11 三方收益更新
+
+保留原 2026-11-20 默认版本。新版本输入见 `data/snapshots/2026-12-11/`、`data/snapshots/2026-12-11-cdr-yahoo/` 和日期化现金 ledger。原始发行方文件截至 12 月 10 日；新派生 NAV CSV 仅最后一天使用标记为 `market_close_proxy` 的市场价格估算。源 JSON、SHA-256、采集与重叠检查均保留。禁止把派生数据称为全官方 NAV。离线回归测试 `tests/test_refresh_2026_12_11.py` 重算并校验已提交的三方收益与官方月末对账表；其余历史研究不变。
+
 ## 旧文档
 
 `docs/history/` 存放早期 Phase 0/1 的各类 README，其中安装 ZIP、顶层脚本运行命令和忽略原始数据的描述均可能过时。**以根目录 README 和本文件为现行说明。**
