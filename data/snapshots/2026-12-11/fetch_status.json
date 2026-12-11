@@ -1,0 +1,76 @@
+{
+  "status": "complete_with_disclosed_nav_proxy",
+  "data_type": "ISSUER_NAV_PLUS_ONE_MARKET_CLOSE_PROXY",
+  "available": [
+    "fx",
+    "tsla",
+    "ytsl"
+  ],
+  "missing": [],
+  "errors": {},
+  "sources": {
+    "ytsl": "data/raw/purpose/ytsl_2026-12-10.csv + https://query1.finance.yahoo.com/v8/finance/chart/YTSL.NE?period1=1796601600&period2=1797120000&interval=1d&events=div%2Csplits (last-day NAV proxy)",
+    "tsla": "Yahoo TSLA; preserved candidate",
+    "fx": "BoC FXUSDCAD; preserved candidate"
+  },
+  "quality": {
+    "ytsl": {
+      "rows": 1000,
+      "start": "2022-12-19",
+      "end": "2026-12-11",
+      "duplicate_dates": 0,
+      "null_values": {
+        "nav": 0,
+        "price": 3
+      },
+      "nonpositive_values": {
+        "nav": 0,
+        "price": 0
+      }
+    },
+    "tsla": {
+      "rows": 999,
+      "start": "2022-12-19",
+      "end": "2026-12-11",
+      "duplicate_dates": 0,
+      "null_values": {
+        "close_usd": 0,
+        "adj_close_usd": 0
+      },
+      "nonpositive_values": {
+        "close_usd": 0,
+        "adj_close_usd": 0
+      }
+    },
+    "fx": {
+      "rows": 992,
+      "start": "2022-12-19",
+      "end": "2026-12-11",
+      "duplicate_dates": 0,
+      "null_values": {
+        "usd_cad": 0
+      },
+      "nonpositive_values": {
+        "usd_cad": 0
+      }
+    },
+    "alignment": {
+      "rows": 1000,
+      "tsla_missing_on_ytsl_days": 21,
+      "fx_missing": 0,
+      "fx_carried_forward_days": 8
+    }
+  },
+  "warning": "Not total returns; cash/non-cash distributions not integrated.",
+  "official_nav_through": "2026-12-10",
+  "nav_proxy": {
+    "date": "2026-12-11",
+    "value_cad": 14.52,
+    "source": "https://query1.finance.yahoo.com/v8/finance/chart/YTSL.NE?period1=1796601600&period2=1797120000&interval=1d&events=div%2Csplits",
+    "last_trade_local": "2026-12-11T15:56:37-05:00",
+    "basis": "Yahoo daily Close collected after session; last trade may precede 16:00",
+    "previous_vendor_close": 15.40999984741211,
+    "previous_issuer_market_price": 14.48,
+    "warning": "Dec 9/10 Yahoo closes inconsistent with OHLC; discarded. Only Dec 11 valid bar used."
+  }
+}

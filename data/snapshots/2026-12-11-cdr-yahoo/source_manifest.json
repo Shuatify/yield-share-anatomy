@@ -1,0 +1,9 @@
+{
+  "status": "reviewed_vendor_candidate_with_legacy_provenance_risk",
+  "sample_end": "2026-12-11",
+  "source_candidate": "data/candidates/2026-12-11",
+  "sha256": {
+    "yahoo_TSLA_TO_raw.json": "370ef1276765923da6fa460dbf5857fd7be5e0882a2378ecd6489508633f276f",
+    "tsla_cdr_yahoo_daily.csv": "4114f4bee607f5b27ea0bddc0df6fee47c3dea9449f96ad107df1cf1abcc91e7"
+  }
+}
