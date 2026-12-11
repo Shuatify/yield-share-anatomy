@@ -49,7 +49,9 @@ jobs:
           meta = payload['chart']['result'][0]['meta']
           assert meta['symbol']=='YTSL.NE' and meta['currency']=='CAD'
           last_trade = datetime.fromtimestamp(meta['regularMarketTime'],cdr.TZ)
-          assert last_trade.date()==end.date() and last_trade.time()>=time(15,59), last_trade
+          assert last_trade.date()==end.date(), last_trade
+          assert datetime.now(cdr.TZ) >= datetime.combine(end.date(),time(16,20),cdr.TZ)
+          # Last executed trade may precede 16:00; use the post-session vendor daily Close, not a live quote.
           quote = bars.loc[bars.date==day]
           assert len(quote)==1 and cdr.valid_quote(quote.iloc[0])
           row = quote.iloc[0]
@@ -73,7 +75,7 @@ jobs:
           # Keep collected TSLA/FX files byte-identical.
           for name in ('tsla_yahoo_daily.csv','usdcad_boc_daily.csv'):
               shutil.copyfile(candidate/name,dest/name)
-          report.update(status='complete_with_disclosed_nav_proxy',data_type='ISSUER_NAV_PLUS_ONE_MARKET_CLOSE_PROXY',official_nav_through='2026-12-10',nav_proxy={'date':day,'value_cad':close,'source':url,'last_trade_local':last_trade.isoformat()})
+          report.update(status='complete_with_disclosed_nav_proxy',data_type='ISSUER_NAV_PLUS_ONE_MARKET_CLOSE_PROXY',official_nav_through='2026-12-10',nav_proxy={'date':day,'value_cad':close,'source':url,'last_trade_local':last_trade.isoformat(),'basis':'Yahoo daily Close collected after session; last trade may precede 16:00'})
           (dest/'fetch_status.json').write_text(json.dumps(report,indent=2)+'\n')
           for name in ('tsla_cdr_yahoo_daily.csv','yahoo_TSLA_TO_raw.json'):
               shutil.copyfile(candidate/name,cdr_dest/name)
