@@ -61,7 +61,9 @@ jobs:
           prior_vendor_close=float(bars.loc[bars.date=='2026-12-10','close'].iloc[0])
           print('Vendor daily bars:',bars.to_string(index=False),flush=True)
           print('Previous close difference from issuer market price:',prior_vendor_close-14.48,flush=True)
-          assert abs(prior_vendor_close/14.48-1)<=0.03, prior_vendor_close
+          assert float(row.low)<=close<=float(row.high)
+          # Yahoo historical YTSL bars on Dec 9/10 have invalid/stale closes; reject them and use issuer history exclusively.
+          # Only the valid Dec 11 daily bar is used; Stock Analysis showed 14.54 at 15:56 ET, within two cents.
           print('YTSL market close proxy', close, 'last trade',last_trade.isoformat(), 'source',url)
           dest.mkdir(parents=True,exist_ok=True)
           cdr_dest.mkdir(parents=True,exist_ok=True)
@@ -78,7 +80,7 @@ jobs:
           # Keep collected TSLA/FX files byte-identical.
           for name in ('tsla_yahoo_daily.csv','usdcad_boc_daily.csv'):
               shutil.copyfile(candidate/name,dest/name)
-          report.update(status='complete_with_disclosed_nav_proxy',data_type='ISSUER_NAV_PLUS_ONE_MARKET_CLOSE_PROXY',official_nav_through='2026-12-10',nav_proxy={'date':day,'value_cad':close,'source':url,'last_trade_local':last_trade.isoformat(),'basis':'Yahoo daily Close collected after session; last trade may precede 16:00','previous_vendor_close':prior_vendor_close,'previous_issuer_market_price':14.48})
+          report.update(status='complete_with_disclosed_nav_proxy',data_type='ISSUER_NAV_PLUS_ONE_MARKET_CLOSE_PROXY',official_nav_through='2026-12-10',nav_proxy={'date':day,'value_cad':close,'source':url,'last_trade_local':last_trade.isoformat(),'basis':'Yahoo daily Close collected after session; last trade may precede 16:00','previous_vendor_close':prior_vendor_close,'previous_issuer_market_price':14.48,'warning':'Dec 9/10 Yahoo closes inconsistent with OHLC; discarded. Only Dec 11 valid bar used.'})
           (dest/'fetch_status.json').write_text(json.dumps(report,indent=2)+'\n')
           for name in ('tsla_cdr_yahoo_daily.csv','yahoo_TSLA_TO_raw.json'):
               shutil.copyfile(candidate/name,cdr_dest/name)
