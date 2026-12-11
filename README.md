@@ -2,7 +2,19 @@
 
 个人投资数据研究项目：基于 **YTSL（Purpose Tesla Yield Shares）**、TSLA 和 USD/CAD，复现历史总回报，审核数据质量，再研究市场环境表现。**研究与复现优先，不是交易信号，也暂不做网站。**
 
-当前固定快照：**2022-12-19 至 2026-11-20**（共 985 条 Purpose NAV 记录）。历史快照已提交到 Git，日常分析**无需联网下载**。
+原研究默认固定快照：**2022-12-19 至 2026-11-20**（共 985 条 Purpose NAV 记录）。历史快照已提交到 Git，日常分析**无需联网下载**。
+
+## 2026-12-11 更新：三方收益（Provisional）
+
+新增 [2026-12-11 snapshot](data/snapshots/2026-12-11/) 与 [CDR snapshot](data/snapshots/2026-12-11-cdr-yahoo/)，现金分配单独版本化。官方 NAV 截至 12 月 10 日；12 月 11 日仅用 Yahoo YTSL.NE Close CAD 14.52 作为明确标记的 NAV proxy。旧版研究与默认路径不变。
+
+最新文章数据见 [summary.json](research/validation/2026-12-11-provisional/summary.json) 和同目录 daily / annual / monthly CSV。离线重算并逐表核对：
+
+```bash
+uv run --locked pytest -q tests/test_refresh_2026_12_11.py
+```
+
+本次只更新三方收益，不重写旧的扩展研究或财务归因。详见 [source notes](research/validation/2026-12-11-refresh-source-notes.md)。
 
 ## 研究收尾（2026-11-30）
 
@@ -14,7 +26,7 @@ uv run --locked pytest -q
 uv run --locked python -m yield_share_anatomy.final_audit
 ```
 
-统一审计重算三方收益、汇率拆解、对冲/杠杆情景、风险匹配、持有期敏感性和财务归因，逐日对账并验证冻结输入哈希。输出位于 `outputs/final_audit/`，其中 `summary.json` 和 `wealth_daily.csv` 是后续文章的统一数值来源。CDR 仍为已复现的 vendor 候选序列（历史回填未独立验证）；财务数据截至 2026-04-30，行情截至 2026-11-20。模型结果不代表真实期权损益归因。历史阶段报告保留原貌，若与最终报告的证据状态冲突，以最终报告为准。
+统一审计重算三方收益、汇率拆解、对冲/杠杆情景、风险匹配、持有期敏感性和财务归因，逐日对账并验证冻结输入哈希。输出位于 `outputs/final_audit/`，其中 `summary.json` 和 `wealth_daily.csv` 是原研究版本的统一数值来源。CDR 仍为已复现的 vendor 候选序列（历史回填未独立验证）；财务数据截至 2026-04-30，行情截至 2026-11-20。模型结果不代表真实期权损益归因。历史阶段报告保留原貌，若与最终报告的证据状态冲突，以最终报告为准。
 
 ## 快速开始
 
